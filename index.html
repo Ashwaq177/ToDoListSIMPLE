@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>قائمة المهام</title>
+
+<!-- خط لطيف يدعم العربية (يمكن تغييره) -->
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+/* الألوان الأساسية (يمكن تعديلها بسهولة) */
+--bg: #f8e9ef; /* خلفية وردية فاتحة مثل الصورة */
+--card: #ffffff; /* بطاقة بيضاء */
+--olive: #a9bf61; /* أخضر زيتي لعناصر المهام */
+--olive-600:#94ab53;
+--accent:#e65d7e; /* وردي غامق للأزرار */
+--accent-700:#cf4c6b;
+--soft-text:#6b6b6b;
+--shadow: 0 12px 30px rgba(0,0,0,.10);
+--radius: 18px;
+}
+
+*{ box-sizing: border-box; }
+body{
+margin:0; padding:24px;
+background: radial-gradient(1200px 800px at 20% 10%, #ffeef4 0%, var(--bg) 50%, #f5dde7 100%);
+font-family: "Tajawal", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+color:#2b2b2b;
+}
+
+.app{
+max-width: 780px;
+margin: 0 auto;
+background: var(--card);
+border-radius: 24px;
+box-shadow: var(--shadow);
+border: 1px solid #f0c8d5;
+padding: 28px 28px 22px;
+}
+
+.window-bar{
+display:flex; align-items:center; justify-content:center;
+gap:8px; margin-bottom:10px; position:relative;
+}
+.window-dots{ position:absolute; left:0; top:0; display:flex; gap:8px; padding:8px; }
+.dot{ width:12px; height:12px; border-radius:50%; }
+.dot.red{background:#ff5f57;} .dot.yellow{background:#ffbd2e;} .dot.green{background:#28c840;}
+.title{ font-weight:800; font-size:20px; padding-top:2px;}
+
+.top{
+display:grid; grid-template-columns: 260px 1fr; gap:22px; align-items:center; margin-top:6px;
+}
+
+.date-card{
+background: linear-gradient(180deg,#eec7d3 0%, #e6a8bd 100%);
+border-radius: 22px; padding:18px 20px; box-shadow: var(--shadow);
+color:#2b2b2b;
+}
+.date-card .weekday{ font-weight:800; font-size:22px; color:#243b2e;}
+.date-card .day{ font-size:28px; font-weight:800; color:#243b2e; margin-top:6px;}
+.date-card .month{ font-size:18px; font-weight:700; color:#243b2e; opacity:.95;}
+
+.progress-wrap{ padding: 8px 0; }
+.progress-header{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.progress-header .label{ font-weight:800; font-size:20px; color:#c43f61;}
+.counts{ font-weight:700; color:#7a7a7a; }
+
+.bar{
+width:100%; height:22px; background:#e8e8e8; border-radius:14px; overflow:hidden; border:1px solid #dbdbdb;
+}
+.bar-fill{
+height:100%;
+width:0%;
+background: linear-gradient(90deg, var(--olive) 0%, var(--olive-600) 100%);
+transition: width .25s ease;
+}
+
+.add{
+display:grid; grid-template-columns: 1fr 140px; gap:14px; margin:18px 0 8px;
+}
+.input{
+height:48px; padding: 0 16px;
+border:2px solid var(--olive-600);
+border-radius: 24px;
+outline:none; font-size:18px; color:#2b2b2b;
+background:#ffffffbd;
+}
+.btn{
+height:48px; border:none; border-radius: 24px; cursor:pointer; font-weight:800; font-size:16px; color:white;
+background: linear-gradient(180deg, var(--accent) 0%, var(--accent-700) 100%);
+box-shadow: 0 6px 16px rgba(230,93,126,.35);
+transition: transform .06s ease;
+}
+.btn:active{ transform: translateY(1px); }
+
+.sub-actions{ display:flex; gap:10px; margin-bottom:10px; }
+.btn-ghost{
+background:#f4e0e8; color:#b23a58; border:1px dashed #d78aa1; box-shadow:none; height:40px; padding:0 16px; border-radius:12px;
+}
+.btn-green{ background: linear-gradient(180deg, var(--olive) 0%, var(--olive-600) 100%); color:#fff; box-shadow: 0 6px 14px rgba(169,191,97,.35);}
+.btn-print{ background:#ffdbe6; color:#b23a58; border:1px solid #ffc1d4; height:40px; padding:0 16px; border-radius:12px; font-weight:800; }
+
+h3{ margin:14px 0 10px; color:#c43f61; font-weight:800; letter-spacing:.2px; }
+
+.list{
+display:flex; flex-direction:column; gap:12px; margin:8px 0 4px;
+}
+.item{
+display:grid; grid-template-columns: 40px 1fr 44px; align-items:center; gap:12px;
+background: var(--olive); color:white; border-radius: 20px; padding: 12px 10px 12px 14px; box-shadow: var(--shadow);
+}
+.check{
+appearance:none; width:22px; height:22px; border-radius:6px; border:2px solid #f5ffd6; background:#eaf6c2; cursor:pointer; display:grid; place-items:center;
+}
+.check:checked{
+background:#f5ffd6; border-color:#f5ffd6;
+}
+.check:checked::after{
+content:"✓"; font-weight:800; color:#3b5f00; font-size:14px;
+}
+.text{
+font-size:20px; font-weight:800; word-break: break-word;
+}
+.item.done .text{ opacity:.75; text-decoration: line-through; }
+
+.del{
+width:38px; height:38px; border:none; border-radius: 50%; cursor:pointer; font-size:20px; font-weight:800;
+color:#fff; background: linear-gradient(180deg,#ff7a96 0%, #e55372 100%);
+box-shadow: 0 6px 14px rgba(229,83,114,.35);
+}
+
+.empty{
+color: var(--soft-text); text-align:center; padding:16px 0 6px;
+}
+
+/* طباعة: نظهر العنوان والتاريخ والقائمة فقط */
+@media print{
+body{ background:#fff; padding:0; }
+.window-dots, .add, .sub-actions, .progress-wrap, .del{ display:none !important; }
+.app{ border:none; box-shadow:none; }
+.item{ background:#f3f6e4; color:#222; }
+.check{ border-color:#444; background:#fff; }
+.item.done .text{ text-decoration: line-through; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="window-bar">
+<div class="window-dots">
+<span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+</div>
+<div class="title">قائمة المهام (To-Do List)</div>
+</div>
+
+<div class="top">
+<div class="date-card">
+<div class="weekday" id="weekday">الأربعاء</div>
+<div class="day" id="day">13</div>
+<div class="month" id="month">أغسطس</div>
+</div>
+
+<div class="progress-wrap">
+<div class="progress-header">
+<div class="label">التقدّم:</div>
+<div class="counts" id="counts">0 / 0 مُنجزة</div>
+</div>
+<div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+<div class="add">
+<input id="taskInput" class="input" type="text" placeholder="أدخل مهمتك…" aria-label="نص المهمة" />
+<button id="addBtn" class="btn" aria-label="أضف مهمة">أضف مهمة</button>
+</div>
+
+<div class="sub-actions">
+<button id="resetBtn" class="btn-ghost" aria-label="مسح جميع المهام">Reset الكل</button>
+<button id="printBtn" class="btn-print" aria-label="طباعة القائمة">🖨️ طباعة القائمة</button>
+<button id="markAllDoneBtn" class="btn-green" aria-label="وضع علامة منجَز على الكل">تأشير الكل مُنجز</button>
+</div>
+</div>
+</div>
+
+<h3>مهامي:</h3>
+<div id="list" class="list"></div>
+<div id="empty" class="empty">لا توجد مهام بعد.</div>
+</div>
+
+<script>
+(() => {
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+const listEl = $("#list");
+const emptyEl = $("#empty");
+const inputEl = $("#taskInput");
+const addBtn = $("#addBtn");
+const resetBtn = $("#resetBtn");
+const printBtn = $("#printBtn");
+const markAllDoneBtn = $("#markAllDoneBtn");
+const countsEl = $("#counts");
+const barFill = $("#barFill");
+
+const weekdayEl = $("#weekday");
+const dayEl = $("#day");
+const monthEl = $("#month");
+
+const LS_KEY = "todo-tasks-v1";
+
+/** --------- التاريخ --------- */
+function renderDate(){
+const now = new Date();
+const optsW = { weekday: "long" };
+const optsM = { month: "long" };
+// نستخدم اللغة العربية
+weekdayEl.textContent = now.toLocaleDateString("ar-SA", optsW);
+dayEl.textContent = now.toLocaleDateString("ar-SA", { day: "numeric" });
+monthEl.textContent = now.toLocaleDateString("ar-SA", optsM);
+}
+
+/** --------- الحالة --------- */
+let tasks = load();
+
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(tasks)); }
+function load(){
+try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+catch{ return []; }
+}
+
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+
+/** --------- العرض --------- */
+function render(){
+listEl.innerHTML = "";
+if(!tasks.length){
+emptyEl.style.display = "block";
+}else{
+emptyEl.style.display = "none";
+for(const t of tasks){
+const item = document.createElement("div");
+item.className = "item" + (t.done ? " done" : "");
+item.dataset.id = t.id;
+
+const check = document.createElement("input");
+check.type = "checkbox";
+check.className = "check";
+check.checked = !!t.done;
+check.title = "وضع علامة كمُنجز";
+check.addEventListener("change", () => toggleDone(t.id));
+
+const text = document.createElement("div");
+text.className = "text";
+text.textContent = t.text;
+
+const del = document.createElement("button");
+del.className = "del";
+del.setAttribute("aria-label", "حذف المهمة");
+del.textContent = "✕";
+del.addEventListener("click", () => removeTask(t.id));
+
+item.append(check, text, del);
+listEl.appendChild(item);
+}
+}
+updateProgress();
+}
+
+function updateProgress(){
+const total = tasks.length;
+const done = tasks.filter(t => t.done).length;
+countsEl.textContent = `${done} / ${total} مُنجزة`;
+const ratio = total ? (done/total)*100 : 0;
+barFill.style.width = `${ratio}%`;
+}
+
+/** --------- أفعال --------- */
+function addTask(){
+const txt = (inputEl.value || "").trim();
+if(!txt) return;
+tasks.unshift({ id: uid(), text: txt, done: false });
+inputEl.value = "";
+save(); render();
+}
+
+function toggleDone(id){
+tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+save(); render();
+}
+
+function removeTask(id){
+tasks = tasks.filter(t => t.id !== id);
+save(); render();
+}
+
+function resetAll(){
+if(!tasks.length) return;
+const ok = confirm("مسح جميع المهام؟ لا يمكن التراجع.");
+if(!ok) return;
+tasks = [];
+save(); render();
+}
+
+function markAllDone(){
+if(!tasks.length) return;
+tasks = tasks.map(t => ({...t, done: true}));
+save(); render();
+}
+
+/** --------- ربط الأحداث --------- */
+addBtn.addEventListener("click", addTask);
+inputEl.addEventListener("keydown", (e)=>{ if(e.key === "Enter") addTask(); });
+resetBtn.addEventListener("click", resetAll);
+printBtn.addEventListener("click", ()=> window.print());
+markAllDoneBtn.addEventListener("click", markAllDone);
+
+// تشغيل أولي
+renderDate();
+render();
+})();
+</script>
+</body>
+</html>
